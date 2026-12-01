@@ -10,16 +10,18 @@ import { Badge } from "@/components/ui/badge";
 import { CompanyLogo } from "@/components/company-logo";
 import { cn } from "@/lib/cn";
 import { inboxScoreTarget } from "@/lib/inbox-score-target.mjs";
+import { useT } from "@/components/i18n-provider";
+import type { T } from "@/lib/i18n";
 
 export type RowScore = { score: number | null; tone: "good" | "warn" | "bad" | "muted"; jobId: string; running: boolean; reportN?: number | null; needsReview?: boolean };
 
-function agoLabel(age: number | null): string | null {
+function agoLabel(t: T, age: number | null): string | null {
   if (age == null) return null;
-  if (age <= 0) return "today";
-  if (age === 1) return "yesterday";
-  if (age < 7) return `${age}d ago`;
-  if (age < 30) return `${Math.floor(age / 7)}w ago`;
-  return `${Math.floor(age / 30)}mo ago`;
+  if (age <= 0) return t("today");
+  if (age === 1) return t("yesterday");
+  if (age < 7) return t("{n}d ago", { n: age });
+  if (age < 30) return t("{n}w ago", { n: Math.floor(age / 7) });
+  return t("{n}mo ago", { n: Math.floor(age / 30) });
 }
 
 // One raw posting in the triage list. Shows ONLY cheap, free signals + an honest
@@ -52,7 +54,8 @@ export function TriageRow({
   onSave: () => void;
   onSkip: () => void;
 }) {
-  const ago = agoLabel(age);
+  const t = useT();
+  const ago = agoLabel(t, age);
   const target = inboxScoreTarget(scored);
   const evaluated = target.evaluated;
   const postingHref = unscoredInboxHref(job.url, evaluated);
@@ -78,7 +81,7 @@ export function TriageRow({
         type="checkbox"
         checked={selected}
         onChange={onToggleSelect}
-        aria-label={`Select ${job.company} ${job.role}`}
+        aria-label={t("Select {company} {role}", { company: job.company, role: job.role })}
         className="size-4 shrink-0 accent-brand max-sm:min-h-[44px] max-sm:min-w-[24px]"
       />
 
@@ -99,7 +102,7 @@ export function TriageRow({
           {source && <span className="rounded bg-surface-hover px-1 py-px font-medium text-muted">{ATS_LABEL[source]}</span>}
           {ago && <span>{ago}</span>}
           {reason ? <span className="text-muted">{reason}</span> : null}
-          {!evaluated && <span className="italic text-muted">not scored</span>}
+          {!evaluated && <span className="italic text-muted">{t("not scored")}</span>}
         </p>
       </div>
 
@@ -107,13 +110,13 @@ export function TriageRow({
       {scored?.needsReview ? (
         <div className="flex shrink-0 items-center gap-1">
           <Link href={`/jobs/${scored.jobId}`} className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-400">
-            <CirclePause className="size-3.5" /> Needs review
+            <CirclePause className="size-3.5" /> {t("Needs review")}
           </Link>
           <button
             type="button"
             onClick={onSkip}
-            title="Skip — hide from the inbox"
-            aria-label={`Skip ${job.company} ${job.role}`}
+            title={t("Skip — hide from the inbox")}
+            aria-label={t("Skip {company} {role}", { company: job.company, role: job.role })}
             className="inline-flex items-center justify-center rounded-md p-1 text-faint transition-colors hover:bg-surface-hover hover:text-foreground max-sm:min-h-[44px] max-sm:min-w-[44px]"
           >
             <X className="size-4" />
@@ -124,12 +127,12 @@ export function TriageRow({
           {scored!.running ? (
             <>
               <Loader2 className="size-3.5 animate-spin text-brand-text" />
-              <span className="text-brand-text max-sm:hidden">Scoring…</span>
+              <span className="text-brand-text max-sm:hidden">{t("Scoring…")}</span>
             </>
           ) : target.showScore ? (
             <Badge tone={scored!.tone}>{scored!.score}/5</Badge>
           ) : (
-            <span className="text-brand-text">Report</span>
+            <span className="text-brand-text">{t("Report")}</span>
           )}
         </Link>
       ) : (
@@ -137,7 +140,7 @@ export function TriageRow({
           <button
             type="button"
             onClick={onSave}
-            title={shortlisted ? "In your shortlist" : "Save to shortlist"}
+            title={shortlisted ? t("In your shortlist") : t("Save to shortlist")}
             aria-pressed={shortlisted}
             className={cn(
               "inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px] max-sm:min-w-[44px]",
@@ -145,12 +148,12 @@ export function TriageRow({
             )}
           >
             {shortlisted ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-            <span className="max-sm:hidden">{shortlisted ? "Saved" : "Save"}</span>
+            <span className="max-sm:hidden">{shortlisted ? t("Saved") : t("Save")}</span>
           </button>
           <button
             type="button"
             onClick={onSkip}
-            title="Skip — hide from the inbox"
+            title={t("Skip — hide from the inbox")}
             className="inline-flex items-center justify-center rounded-md p-1 text-faint transition-colors hover:bg-surface-hover hover:text-foreground max-sm:min-h-[44px] max-sm:min-w-[44px]"
           >
             <X className="size-4" />
